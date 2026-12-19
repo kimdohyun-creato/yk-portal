@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YK-사외 포털</title><meta name="robots" content="noindex">
+<script>
+// 고정 입구 (12-19): 포털 서버(이 PC + Cloudflare 임시 터널) 주소는 재시작마다 바뀜 → Supabase 공개 파일 where.json 에서 지금 주소를 읽어 바로 이동
+(function(){
+  var GAS = 'https://script.google.com/macros/s/AKfycbzkrXhkfoYLjlOneMlpAWDCH75luWNCGdXpEtPIuX-Zakud-_Cc2KYB6krm7ibKy3OS/exec';
+  var tail = location.search + location.hash, done = false;
+  function go(u){ if (done) return; done = true; location.replace(u); }
+  setTimeout(function(){ go(GAS + location.search); }, 6000);   // 못 읽으면 예전 입구로
+  fetch('https://ipzzjfoqwepxscmjfzbt.supabase.co/storage/v1/object/public/portal-pub/where.json?t=' + Date.now(), { cache:'no-store' })
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if (j && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.url)) go(j.url + '/' + tail); else go(GAS + location.search); })
+    .catch(function(){ go(GAS + location.search); });
+})();
+</script></head>
+<body style="font-family:sans-serif;text-align:center;margin-top:20vh;color:#555">YK-사외 포털 여는 중…</body></html>

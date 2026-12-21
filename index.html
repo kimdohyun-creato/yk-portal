@@ -8,9 +8,12 @@
   var tail = location.search + location.hash, done = false;
   function go(u){ if (done) return; done = true; location.replace(u); }
   setTimeout(function(){ go(GAS + location.search); }, 6000);   // 못 읽으면 예전 입구로
-  fetch('https://ipzzjfoqwepxscmjfzbt.supabase.co/storage/v1/object/public/portal-pub/where.json?t=' + Date.now(), { cache:'no-store' })
-    .then(function(r){ return r.json(); })
-    .then(function(j){ if (j && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.url)) go(j.url + '/' + tail); else go(GAS + location.search); })
+  // 12-21: Supabase 정지(402) → 이 저장소의 where.json 먼저 (포털 PC 가 켜질 때 gh 로 갱신), 안 되면 Supabase, 그다음 옛 입구
+  function get(u){ return fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { cache:'no-store' }).then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    .then(function(j){ if (j && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.url)) return j.url; throw 0; }); }
+  get('where.json')
+    .catch(function(){ return get('https://ipzzjfoqwepxscmjfzbt.supabase.co/storage/v1/object/public/portal-pub/where.json'); })
+    .then(function(u){ go(u + '/' + tail); })
     .catch(function(){ go(GAS + location.search); });
 })();
 </script></head>

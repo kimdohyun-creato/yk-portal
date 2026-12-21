@@ -2,19 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>YK-사외 포털</title><meta name="robots" content="noindex">
 <script>
-// 고정 입구 (12-19): 포털 서버(이 PC + Cloudflare 임시 터널) 주소는 재시작마다 바뀜 → Supabase 공개 파일 where.json 에서 지금 주소를 읽어 바로 이동
-(function(){
-  var GAS = 'https://script.google.com/macros/s/AKfycbzkrXhkfoYLjlOneMlpAWDCH75luWNCGdXpEtPIuX-Zakud-_Cc2KYB6krm7ibKy3OS/exec';
-  var tail = location.search + location.hash, done = false;
-  function go(u){ if (done) return; done = true; location.replace(u); }
-  setTimeout(function(){ go(GAS + location.search); }, 6000);   // 못 읽으면 예전 입구로
-  // 12-21: Supabase 정지(402) → 이 저장소의 where.json 먼저 (포털 PC 가 켜질 때 gh 로 갱신), 안 되면 Supabase, 그다음 옛 입구
-  function get(u){ return fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { cache:'no-store' }).then(function(r){ if (!r.ok) throw 0; return r.json(); })
-    .then(function(j){ if (j && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.url)) return j.url; throw 0; }); }
-  get('where.json')
-    .catch(function(){ return get('https://ipzzjfoqwepxscmjfzbt.supabase.co/storage/v1/object/public/portal-pub/where.json'); })
-    .then(function(u){ go(u + '/' + tail); })
-    .catch(function(){ go(GAS + location.search); });
-})();
-</script></head>
-<body style="font-family:sans-serif;text-align:center;margin-top:20vh;color:#555">YK-사외 포털 여는 중…</body></html>
+// 고정 입구 (12-21): Cloudflare Workers 고정 주소로 바로 이동 (주소·쿼리 그대로)
+location.replace('https://portal.ykportal.workers.dev/' + location.search + location.hash);
+</script>
+<meta http-equiv="refresh" content="2;url=https://portal.ykportal.workers.dev/">
+</head>
+<body style="font-family:sans-serif;text-align:center;margin-top:20vh;color:#555">YK-사외 포털 여는 중… <a href="https://portal.ykportal.workers.dev/">바로 가기</a></body></html>
